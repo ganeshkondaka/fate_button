@@ -1,368 +1,290 @@
-✅ MASTER PROMPT: “Fate Button – 1D Web Game”
+Echo World (1D ASCII runner — Next.js + TypeScript)
 
-You can copy everything below and paste it into your LLM.
+Build Echo World, a single-fileline 1D ASCII game using Next.js + TypeScript. The game runs in the browser (no server required). The player symbol (@) automatically runs right; the player can move left/right, and perform a simple jump action (discrete vertical state) to avoid obstacles. Each run is recorded as a sequence of ticks and player actions; when the player dies, that run becomes an Echo (ghost) that replays deterministically in subsequent runs and behaves as an enemy. The game fills up with ghosts over repeated failures — making the game progressively harder.
 
-🎮 GAME TITLE
+Deliverables:
 
-Fate Button
+Full Next.js project structure (TypeScript).
 
-🧠 GAME CONCEPT
+A single playable page / (React component) with game loop, rendering, input handling, storage, settings UI.
 
-Build a minimal 1D browser game where:
+Clean, commented code and minimal CSS (monospace) so the ASCII world looks good.
 
-The player moves on a straight horizontal line.
+Unit test examples for core algorithms (record/replay).
 
-The character runs automatically.
+Documentation/README describing how to run and tweak parameters.
 
-The player has one mysterious button called “FATE”.
+🎮 Game Concept (Simple + Concrete)
 
-Pressing the button triggers a random effect (good, bad, or crazy).
+World: a single horizontal line of ASCII characters (fixed width, e.g. 120 columns).
 
-The player must reach the goal using skill + luck.
+Player: @ with integer x index (0..width-1) and a boolean isJumping state.
 
-The main fun is risk vs reward.
+Tiles: plain chars — . empty, # wall/obstacle (cannot enter), _ ground, ^ spike (instant death), $ goal.
 
-👤 PLAYER / CHARACTER
+Enemies/Ghosts: E (ghost replay from previous runs). Ghosts follow recorded positions per tick.
 
-Simple 2D shape (circle / square / small sprite).
+Control: Left (A/←) moves left one cell; Right (D/→) moves right one cell; Space triggers jump (lasts N ticks, bypasses obstacles while in jump state). Player also auto-moves right slowly if no left/right input (optional toggle).
 
-Moves left → right automatically.
+Tick rate: fixed logic tick at T = 12 ticks/sec (configurable). Use requestAnimationFrame to drive visuals and a fixed timestep loop for logic.
 
-Can jump (optional).
+🌍 World & Physics (discrete rules)
 
-Has:
+Discrete 1D: positions are integers; vertical is boolean (ground / jumping).
 
-position (x)
+Movement: on each tick:
 
-velocity
+If moveRight input: x += 1.
 
-gravity
+If moveLeft input: x -= 1.
 
-health (optional)
+If in jump state: position x still changes but collision check with obstacles is ignored (jump lets you pass obstacles for jumpDurationTicks), however spikes ^ still kill during jump if designed to do so (configurable).
 
-Has collision with obstacles.
+Boundaries: 0 <= x < width.
 
-No complex animations.
+Collision:
 
-🌍 WORLD / LEVEL DESIGN
+If player x equals a tile with # and not jumping → block movement (stay), optionally bounce back.
 
-World is a straight horizontal line.
+If x equals ^ or E (ghost occupies same x) → die.
 
-Contains:
+If x equals $ → level goal/complete.
 
-Platforms
+Ghosts:
 
-Spikes
+A ghost stores a list of pos[tick] and action[tick] for each tick of the recorded run.
 
-Gaps
+On replay, at globalTick g, each ghost uses pos[g - ghost.startTick] (if exists) to determine its position and render E. Ghosts are passive, but colliding with a ghost kills player.
 
-Walls
+Death:
 
-Enemies (optional)
+On death, record final tick; convert that run to a ghost object and append to ghost list (persist to localStorage).
 
-Goal flag 🏁
+🧱 Game Content & Characters
 
-Levels are generated or predefined.
+Player: ASCII @. Very small — personality comes from sound/particles.
 
-Everything scrolls from right to left OR player moves right.
+Ghost: ASCII E (or a faint e). May render with lower intensity (CSS opacity).
 
-⚙️ PHYSICS SYSTEM
+Map: simple strings per level. Example:
 
-Simple arcade physics:
+".__..#...^....$........"
 
-Gravity: constant downward force
+World Tone: Minimal, moody. Sound optional. Visuals are black background, green monospace ASCII.
 
-Jump: instant upward velocity
+🗂 Data Models (TypeScript interfaces)
+type TileChar = '.' | '#' | '^' | '$' | '_' | ' ';
 
-Collision detection:
-
-Player ↔ ground
-
-Player ↔ obstacles
-
-Basic rectangle collision
-
-No advanced physics engine.
-
-🔴 FATE BUTTON SYSTEM
-
-One big red button on screen.
-
-When pressed:
-
-Pick one random effect from list.
-
-Example Effects
-Good
-
-Teleport forward
-
-Shield for 5s
-
-Slow motion
-
-Remove obstacles
-
-Double jump
-
-Bad
-
-Reverse controls
-
-Faster gravity
-
-Shrink player
-
-Screen shake
-
-Speed up enemies
-
-Crazy
-
-Flip world
-
-Random teleport
-
-Clone enemies
-
-Time freeze
-
-Color glitch
-
-Each effect lasts few seconds.
-
-Only one active at a time.
-
-Cooldown optional.
-
-🖥️ USER INTERFACE
-
-Layout:
-
-Top: Score / Distance
-
-Center: Canvas (game)
-
-Bottom: Big FATE button
-
-Optional: Restart button
-
-Mobile-friendly.
-
-Button must be large and tempting.
-
-🎯 GAME OBJECTIVE
-
-Reach the goal flag
-
-Or survive as long as possible
-
-High score = distance + time
-
-Game restarts on death.
-
-🔄 GAME LOOP
-
-Use requestAnimationFrame:
-
-Update player physics
-
-Apply gravity
-
-Apply active fate effect
-
-Check collisions
-
-Update score
-
-Render canvas
-
-Repeat
-
-🏗️ GAME ARCHITECTURE
-Main Components
-/game
-  ├─ GameEngine
-  ├─ Player
-  ├─ LevelManager
-  ├─ PhysicsEngine
-  ├─ FateSystem
-  ├─ Renderer
-  └─ UI
-Responsibilities
-GameEngine
-
-Main loop
-
-Start/stop/reset
-
-Player
-
-Position
-
-Velocity
-
-Jump
-
-Draw
-
-LevelManager
-
-Load/generate obstacles
-
-Scroll world
-
-PhysicsEngine
-
-Gravity
-
-Collision detection
-
-FateSystem
-
-Effect list
-
-Random picker
-
-Timer
-
-Apply/remove effects
-
-Renderer
-
-Draw everything to canvas
-
-UI
-
-Buttons
-
-Score display
-
-🛠️ TECH STACK
-
-Use:
-
-Next.js (App Router or Pages)
-
-React
-
-HTML5 Canvas
-
-TypeScript (preferred)
-
-CSS / Tailwind (optional)
-
-No external game engine.
-
-📦 DEPENDENCIES
-
-Required:
-
-{
-  "react": "latest",
-  "next": "latest"
+interface World {
+  width: number;
+  tiles: string; // length === width, e.g. ".#..^.$..."
+  levelId?: string;
 }
 
-Optional:
-
-Zustand (state)
-
-Howler.js (sound)
-
-Tailwind CSS (UI)
-
-Avoid heavy libraries.
-
-📁 PROJECT STRUCTURE
-/app
-  /game
-    page.tsx
-/components
-  GameCanvas.tsx
-  FateButton.tsx
-/lib
-  engine.ts
-  physics.ts
-  fate.ts
-  level.ts
-  player.ts
-/styles
-💾 STATE MANAGEMENT
-
-Store:
-
-gameState = {
-  running: boolean,
-  score: number,
-  player: PlayerState,
-  level: LevelState,
-  activeEffect: Effect | null
+interface PlayerState {
+  x: number;
+  isJumping: boolean;
+  jumpRemaining: number; // ticks
 }
 
-Reset on death.
+interface RunTick {
+  x: number;
+  action: 'none' | 'jump' | 'left' | 'right';
+}
 
-🔊 AUDIO (OPTIONAL)
+interface Ghost {
+  id: string; // uuid
+  startTick: number; // usually 0 for simple runs
+  ticks: RunTick[]; // ticks[0] is initial state at start
+  runMeta: { diedAtTick?: number; createdAt: number; runNumber: number };
+}
 
-Button click sound
+interface GameState {
+  world: World;
+  player: PlayerState;
+  ghosts: Ghost[];
+  tick: number; // global tick counter
+  running: boolean;
+  currentRunId?: string;
+}
+🧠 Key Algorithms (pseudocode)
+1) Fixed-timestep game loop (12 ticks/sec)
+const TICK_RATE = 1000 / 12; // ms
+let lastTime = performance.now();
+let accumulator = 0;
 
-Death sound
+function raf(now) {
+  accumulator += now - lastTime;
+  lastTime = now;
+  while (accumulator >= TICK_RATE) {
+    gameTick(); // update logic
+    accumulator -= TICK_RATE;
+  }
+  render(); // draw latest state
+  requestAnimationFrame(raf);
+}
+requestAnimationFrame(raf);
+2) Recording player run
+let currentRun: RunTick[] = [];
+function gameTick() {
+  // decide player x, jump state
+  const action = detectAction(); // 'left'|'right'|'jump'|'none'
+  currentRun.push({ x: player.x, action });
+  // update ghosts positions by reading ghost.ticks[globalTick - ghost.startTick]
+  // collision checks...
+  tick++;
+}
+3) Turning run into ghost
+function onDeath() {
+  const id = uuid();
+  const ghost: Ghost = {
+    id, startTick: 0, ticks: currentRun, runMeta: { diedAtTick: tick, createdAt: Date.now(), runNumber: runNumber }
+  };
+  ghosts.push(ghost);
+  persistGhostsToLocalStorage(ghosts);
+  startNewRun();
+}
+4) Ghost replay position
+function ghostPositionAt(ghost: Ghost, globalTick: number) {
+  const index = globalTick - ghost.startTick;
+  if (index < 0 || index >= ghost.ticks.length) return null;
+  return ghost.ticks[index].x;
+}
+🧩 Difficulty & Balancing Rules
 
-Win sound
+Ghost cap: limit stored ghosts to N (e.g., 20). When exceeding, discard oldest or merge.
 
-Effect sound
+Staggered ghost start: offset older ghosts startTick to appear later, or use original startTick.
 
-Use Web Audio API or Howler.
+Ghost opacity / hit immunity window: optionally add short grace period after spawn.
 
-🚀 PERFORMANCE RULES
+Difficulty ramp: after every k runs, increase obstacle density or speed (tick rate slightly up).
 
-60 FPS
+Undo/Retry: allow "clear ghosts" or "soft reset" for casual players.
 
-No unnecessary re-renders
+🏗 Architecture & File Structure
+/echo-world
+  /pages
+    index.tsx        // main game page
+  /components
+    GameCanvas.tsx   // canvas/ascii renderer
+    HUD.tsx          // run number, ghost count, controls
+    Settings.tsx
+  /lib
+    gameLoop.ts      // tick loop and scheduler
+    worldGen.ts      // level parsing & helpers
+    state.ts         // Zustand store or context
+    ghostsStorage.ts // localStorage helpers
+    types.ts
+  /styles
+    globals.css
+  /public
+    sound/           // optional sounds
+  package.json
+  tsconfig.json
+  README.md
+✅ Dependencies (suggested)
 
-Canvas drawing only
+next (latest)
 
-Use useRef for game objects
+react, react-dom
 
-🔒 IMPORTANT DESIGN RULES
+typescript
 
-No tutorial text
+zustand (or useReducer / React Context) — for global game state (optional)
 
-No explanation of effects
+uuid — id generation
 
-Let player discover
+classnames (optional)
 
-Fast restart
+jest + ts-jest for unit tests (optional)
 
-One-click replay
+Styling: tailwindcss or plain CSS (Monospace font)
 
-Mystery is core feature.
+You can keep dependencies minimal: just Next.js + React + TypeScript + uuid.
 
-🌟 FUTURE FEATURES (OPTIONAL)
+🧾 UI / UX Details (ASCII style)
 
-Daily seed
+Renderer: <canvas> or a <pre> block with a monospace font. For simplicity, implement first with <pre> and string updates; later switch to <canvas> if perf needed.
 
-Leaderboard
+HUD: top shows Run #, Ghosts: N, Tick: T, Deaths: D. Bottom shows small controls help: A ←, D →, SPACE jump.
 
-Share score
+Visual ghost effect: render ghosts as lowercase e with lower opacity (CSS opacity: 0.4) or dim color. Player @ bright. Obstacles color-coded (CSS classes).
 
-Skins
+Sound: optional small SFX (jump, death) using WebAudio — keep optional.
 
-Unlockable effects
+🔒 Persistence & Save
 
-🧩 GOAL FOR CODE GENERATION
+Use localStorage key echoWorld:ghostsV1 to store compressed ghosts (JSON).
 
-Generate:
+Save on death and periodically (every 5s).
 
-Complete playable Next.js game
+Provide UI button: Clear ghosts.
 
-Modular architecture
+🧪 Tests & Acceptance Criteria
 
-Clean TypeScript
+Unit tests for:
 
-Well-commented
+recordRun() collects RunTick[] correctly for a simulated input sequence.
 
-Easy to extend
+replayGhost() returns positions matching recorded run for given tick offsets.
 
-Focus on clarity + performance.
+collisionDetection() returns death when player and ghost share the same x.
 
-✅ END OF PROMPT
+worldParsing() creates world tiles array of expected width.
+
+Acceptance:
+
+Player can move and jump; obstacles block correctly.
+
+When player dies, a ghost appears and replays the recorded positions.
+
+Ghosts persist across reloads.
+
+Ghosts can kill the player on overlap.
+
+UI shows ghost count and run number.
+
+⚙️ Implementation Notes & Tips
+
+Start simple: use <pre> and update the displayed string each render. Example:
+
+const display = world.tiles.split('').map((c,i) => {
+  if (i === player.x) return '@';
+  const ghostAt = ghosts.find(g => ghostPositionAt(g, tick) === i);
+  if (ghostAt) return 'E';
+  return world.tiles[i];
+}).join('');
+
+For consistent timing, use fixed timestep loop described above. Do not rely on setInterval alone.
+
+Keep tick-based inputs: capture keydown/keyup into input state; apply on next tick.
+
+Compress ghost tick data: store only x positions (and jump state) per tick; drop redundant ticks if position unchanged for > n ticks (optional).
+
+For long-term scaling, consider server saving or user accounts, but this is optional.
+
+🔧 Example: Minimal world and run sample
+
+world string (width = 30)
+
+"..................#..^....$....."
+
+sample run ticks (first 8 ticks)
+
+[
+  {"x":0,"action":"none"},
+  {"x":1,"action":"right"},
+  {"x":2,"action":"right"},
+  {"x":3,"action":"jump"},
+  {"x":4,"action":"right"},
+  {"x":5,"action":"right"},
+  {"x":6,"action":"right"},
+  {"x":7,"action":"none"}
+]
+
+summary
+
+
+Build a Next.js + TypeScript single-page app called Echo World. Render a 1D ASCII world in a <pre> tag using monospace font. Implement a fixed 12 ticks/sec game loop (use requestAnimationFrame + fixed timestep). Player (@) has integer position x and can move left/right and jump. Obstacles (#) block movement, spikes (^) kill, goal ($) completes level. Record every run as RunTick[] (position + action per tick). On player death, convert the run into a Ghost object and persist to localStorage. Ghosts replay their position each tick and can kill player on overlap. Provide UI for run count, ghost count, clear ghosts button. Use Zustand or React context for game state. Provide unit tests for record/replay and collision. Keep styles minimal with monospace. Output complete file list and code for each file. Use comments and keep code modular.
+

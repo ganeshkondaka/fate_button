@@ -19,3 +19,153 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ECHO WORLD — ASCII game styles
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.echo-game-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  user-select: none;
+  font-family: 'Courier New', Courier, monospace;
+  color: #4ade80;
+  background: #000;
+  padding: 1.25rem 1.5rem 1rem;
+  border: 1px solid #14532d;
+  border-radius: 0.5rem;
+  min-width: 640px;
+  max-width: 720px;
+  width: 100%;
+}
+
+/* ── HUD ────────────────────────────────────────────────────────────────── */
+.echo-hud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid #14532d;
+  color: #86efac;
+}
+
+.echo-hud-label { color: #4b7a5a; text-transform: uppercase; }
+.echo-hud-value { color: #4ade80; font-weight: bold; }
+.echo-hud-sep   { color: #14532d; }
+
+/* ── Viewport ───────────────────────────────────────────────────────────── */
+.echo-viewport {
+  margin: 0.35rem 0 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  letter-spacing: 0.05em;
+  background: transparent;
+  white-space: pre;
+  outline: none;
+}
+
+.echo-line,
+.echo-ground-line {
+  display: block;
+}
+
+.echo-ground-line {
+  color: #1a3a26;
+  font-size: 0.65rem;
+  letter-spacing: -0.02em;
+}
+
+/* ── Tile colours ────────────────────────────────────────────────────────── */
+.echo-player { color: #4ade80; font-weight: bold; }
+.echo-ghost  { color: #f87171; opacity: 0.65; }
+.echo-wall   { color: #64748b; }
+.echo-spike  { color: #fbbf24; }
+.echo-goal   { color: #38bdf8; font-weight: bold; }
+.echo-empty  { color: #1a2e22; }
+
+/* ── Controls legend ────────────────────────────────────────────────────── */
+.echo-controls {
+  display: flex;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  font-size: 0.65rem;
+  color: #2d6a45;
+  letter-spacing: 0.06em;
+  padding-top: 0.35rem;
+  border-top: 1px solid #0d2b18;
+}
+
+/* ── Settings bar ───────────────────────────────────────────────────────── */
+.echo-settings {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid #0d2b18;
+  font-size: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.echo-btn {
+  background: transparent;
+  border: 1px solid #166534;
+  color: #4ade80;
+  padding: 0.2rem 0.6rem;
+  font-family: inherit;
+  font-size: inherit;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: background 0.15s, color 0.15s;
+}
+.echo-btn:hover { background: #14532d; color: #86efac; }
+
+.echo-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #2d6a45;
+  cursor: pointer;
+}
+.echo-toggle input[type="checkbox"] {
+  accent-color: #4ade80;
+}
+.echo-toggle:hover { color: #4ade80; }
+
+/* ── Overlay (death / win) ──────────────────────────────────────────────── */
+.echo-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  z-index: 10;
+}
+
+.echo-overlay-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: center;
+  font-size: 0.8rem;
+}
+
+.echo-overlay-title {
+  font-size: 1.1rem;
+  font-weight: bold;
+  letter-spacing: 0.15em;
+}
+
+.echo-overlay-sub {
+  color: #4b7a5a;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+}
+
